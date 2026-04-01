@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.seafood.seafood.mapper.CostAccountingMapper">
+    <select id="selectCostList" resultType="com.seafood.seafood.entity.CostAccounting">
+        SELECT
+        accounting_id, seafood_id, period,
+        total_purchase_cost, total_damage_loss,
+        avg_cost, update_time
+        FROM cost_accounting
+        <where>
+            <if test="period != null and period != ''">
+                AND period = #{period}
+            </if>
+            <if test="seafoodId != null">
+                AND seafood_id = #{seafoodId}
+            </if>
+        </where>
+        ORDER BY update_time DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="accountingId">
+        INSERT INTO cost_accounting (
+            seafood_id,
+            period,
+            total_purchase_cost,
+            total_damage_loss,
+            avg_cost,
+            update_time
+        ) VALUES (
+                     #{seafoodId},
+                     #{period},
+                     #{totalPurchaseCost},
+                     #{totalDamageLoss},
+                     #{avgCost},
+                     NOW()
+                 )
+    </insert>
+
+    <update id="updateById">
+        UPDATE cost_accounting
+        <set>
+            <if test="seafoodId != null">seafood_id = #{seafoodId},</if>
+            <if test="period != null and period != ''">period = #{period},</if>
+            <if test="totalPurchaseCost != null">total_purchase_cost = #{totalPurchaseCost},</if>
+            <if test="totalDamageLoss != null">total_damage_loss = #{totalDamageLoss},</if>
+            <if test="avgCost != null">avg_cost = #{avgCost},</if>
+            update_time = NOW()
+        </set>
+        WHERE accounting_id = #{accountingId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM cost_accounting WHERE accounting_id = #{id}
+    </delete>
+</mapper>

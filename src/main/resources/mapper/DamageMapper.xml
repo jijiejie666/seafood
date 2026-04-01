@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.seafood.seafood.mapper.DamageMapper">
+    <select id="selectDamageList" resultType="com.seafood.seafood.dto.DamageDTO">
+        SELECT
+            d.damage_id AS damageId,
+            d.seafood_id AS seafoodId,
+            s.name AS seafoodName,
+            d.quantity,
+            d.reason,
+            d.report_time AS reportTime,
+            d.status
+        FROM damage_record d
+                 LEFT JOIN seafood s ON d.seafood_id = s.seafood_id
+        ORDER BY d.report_time DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="damageId">
+        INSERT INTO damage_record (
+            seafood_id,
+            warehouse_id,
+            quantity,
+            reason,
+            report_time,
+            status
+        ) VALUES (
+                     #{seafoodId},
+                     #{warehouseId},
+                     #{quantity},
+                     #{reason},
+                     #{reportTime},
+                     #{status}
+                 )
+    </insert>
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM damage_record
+        WHERE damage_id = #{id}
+    </delete>
+</mapper>

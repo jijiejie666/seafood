@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.seafood.seafood.mapper.SeafoodMapper">
+<select id="selectSeafoodList" resultType="com.seafood.seafood.dto.SeafoodDTO">
+    SELECT s.*, c.name AS categoryName
+    FROM seafood s
+    LEFT JOIN category c ON s.category_id = c.category_id
+    <where>
+        <if test="name != null and name != ''">
+            AND s.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="categoryId != null">
+            AND s.category_id = #{categoryId}
+        </if>
+    </where>
+</select>
+
+    <insert id="insert" parameterType="com.seafood.seafood.entity.Seafood" useGeneratedKeys="true" keyProperty="seafoodId">
+        INSERT INTO seafood (
+            name,
+            category_id,
+            unit,
+            spec,
+            purchase_price,
+            sale_price,
+            stock_upper,
+            stock_lower
+        ) VALUES (
+                     #{name},
+                     #{categoryId},
+                     #{unit},
+                     #{spec},
+                     #{purchasePrice},
+                     #{salePrice},
+                     #{stockUpper},
+                     #{stockLower}
+                 )
+    </insert>
+    <update id="updateById">
+        UPDATE seafood
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="salePrice != null">sale_price = #{salePrice},</if>
+            <if test="stockLower != null">stock_lower = #{stockLower},</if>
+        </set>
+        WHERE seafood_id = #{seafoodId}
+    </update>
+    <delete id="deleteById">
+        DELETE FROM seafood WHERE seafood_id = #{id}
+    </delete>
+    <update id="reduceStock">
+        UPDATE seafood
+        SET stock_lower = stock_lower - #{quantity}
+        WHERE seafood_id = #{seafoodId}
+          AND stock_lower >= #{quantity}
+    </update>
+    <update id="addStock">
+        UPDATE seafood
+        SET stock_lower = stock_lower + #{quantity}
+        WHERE seafood_id = #{seafoodId}
+    </update>
+</mapper>

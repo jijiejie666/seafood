@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.seafood.seafood.mapper.PurchaseOrderMapper">
+
+    <select id="selectPurchaseList" resultType="com.seafood.seafood.dto.PurchaseDTO">
+        SELECT
+            p.order_id AS orderId,
+            pl.title AS planTitle,  s.name AS seafoodName,  p.quantity,
+            p.total_amount AS totalAmount,
+            p.order_status AS orderStatus
+        FROM purchase_order p
+                 LEFT JOIN purchase_plan pl ON p.plan_id = pl.plan_id
+                 LEFT JOIN seafood s ON p.seafood_id = s.seafood_id
+        ORDER BY p.order_id DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO purchase_order (
+            plan_id,
+            supplier_id,
+            seafood_id,
+            quantity,
+            total_amount,
+            order_status
+        ) VALUES (
+                     #{planId},
+                     #{supplierId},
+                     #{seafoodId},
+                     #{quantity},
+                     #{totalAmount},
+                     #{orderStatus}
+                 )
+    </insert>
+</mapper>

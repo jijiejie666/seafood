@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.seafood.seafood.mapper.StockOutMapper">
+    <select id="selectStockOutPage" resultType="com.seafood.seafood.dto.StockOutDTO">
+        SELECT
+        so.order_no AS orderNo,
+        s.name AS seafoodName,
+        c.name AS categoryName,
+        so.quantity AS outQuantity,
+        s.unit AS unit,
+        -- 如果数据库没存出库类型，这里先写死一个默认值供前端显示
+        '销售出库' AS outType,
+        -- 根据截图，sys_user 有 real_name 和 username，建议显示真实姓名
+        u.real_name AS handler,
+        so.out_time AS createTime,
+        so.destination AS remark
+        FROM stock_out so
+        LEFT JOIN seafood s ON so.seafood_id = s.seafood_id
+        LEFT JOIN category c ON s.category_id = c.category_id
+        LEFT JOIN sys_user u ON so.user_id = u.user_id
+        <where>
+            <if test="query.orderNo != null and query.orderNo != ''">
+                AND so.order_no LIKE CONCAT('%', #{query.orderNo}, '%')
+            </if>
+            <if test="query.seafoodName != null and query.seafoodName != ''">
+                AND s.name LIKE CONCAT('%', #{query.seafoodName}, '%')
+            </if>
+            <if test="query.beginTime != null and query.beginTime != '' and query.endTime != null and query.endTime != ''">
+                AND so.out_time BETWEEN #{query.beginTime} AND #{query.endTime}
+            </if>
+        </where>
+        ORDER BY so.out_time DESC
+    </select>
+</mapper>
